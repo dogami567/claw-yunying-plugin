@@ -4,6 +4,7 @@ import { createJobsSkeleton } from "./jobs/index.js";
 import { createRuntimeSkeleton } from "./runtime/index.js";
 import { createSkillsSkeleton } from "./skills/index.js";
 export * from "./skills/index.js";
+export * from "./jobs/index.js";
 
 export const MODULE_LAYERS = [
   createControlPlaneSkeleton(),
