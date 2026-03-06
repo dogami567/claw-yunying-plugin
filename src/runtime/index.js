@@ -9,3 +9,6 @@ export function createRuntimeSkeleton() {
     ],
   };
 }
+
+export { createAutoglmRuntimeBridge, AutoGlmRuntimeBridge } from "./autoglm-bridge.js";
+export { runRuntimeStage } from "./bridge.js";

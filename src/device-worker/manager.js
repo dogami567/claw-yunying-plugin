@@ -244,9 +244,21 @@ export class DeviceWorkerManager {
 
     try {
       const result = await execute({ job, signal });
+      if (result?.status === "failed") {
+        const error = new Error(result.message ?? "Job execution failed");
+        error.code = "RUNTIME_FAILED";
+        error.result = result;
+        throw error;
+      }
+      if (result?.status === "stopped") {
+        const error = new Error(result.message ?? "Job execution stopped");
+        error.code = "RUNTIME_STOPPED";
+        error.result = result;
+        throw error;
+      }
       await finish("completed", { result });
     } catch (error) {
-      const aborted = signal.aborted;
+      const aborted = signal.aborted || error?.code === "RUNTIME_STOPPED";
       await finish(aborted ? "stopped" : "failed", {
         lastError: error instanceof Error ? error.message : String(error),
       });

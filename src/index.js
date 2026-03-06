@@ -7,6 +7,7 @@ export * from "./control-plane/index.js";
 export * from "./skills/index.js";
 export * from "./jobs/index.js";
 export * from "./device-worker/index.js";
+export * from "./runtime/index.js";
 
 export const MODULE_LAYERS = [
   createControlPlaneSkeleton(),
