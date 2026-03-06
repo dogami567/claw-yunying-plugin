@@ -9,3 +9,5 @@ export function createDeviceWorkerSkeleton() {
     ],
   };
 }
+
+export { createDeviceWorkerManager, DeviceWorkerManager } from "./manager.js";

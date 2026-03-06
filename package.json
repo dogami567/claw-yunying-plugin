@@ -5,6 +5,6 @@
   "type": "module",
   "description": "Skill-driven operations plugin skeleton for Clawdbot/OpenClaw.",
   "scripts": {
-    "check": "node scripts/check-skeleton.mjs && node scripts/check-skills.mjs && node scripts/check-job-store.mjs"
+    "check": "node scripts/check-skeleton.mjs && node scripts/check-skills.mjs && node scripts/check-job-store.mjs && node scripts/check-device-worker.mjs"
   }
 }
