@@ -98,6 +98,56 @@ export class AutoGlmRuntimeBridge {
   constructor(opts) {
     this.apiUrl = trimTrailingSlash(opts.apiUrl);
     this.fetchImpl = opts.fetchImpl ?? fetch;
+    this.activeRunsByJobId = new Map();
+    this.activeRunsByDeviceId = new Map();
+  }
+
+  rememberRun(request, runId) {
+    const metadata = {
+      runId,
+      deviceId: request.deviceId ?? null,
+      jobId: request.jobId ?? null,
+    };
+
+    if (request.jobId) {
+      this.activeRunsByJobId.set(request.jobId, metadata);
+    }
+
+    if (request.deviceId) {
+      this.activeRunsByDeviceId.set(request.deviceId, metadata);
+    }
+  }
+
+  forgetRun(request, runId) {
+    if (request.jobId) {
+      const existing = this.activeRunsByJobId.get(request.jobId);
+      if (!existing || existing.runId === runId) {
+        this.activeRunsByJobId.delete(request.jobId);
+      }
+    }
+
+    if (request.deviceId) {
+      const existing = this.activeRunsByDeviceId.get(request.deviceId);
+      if (!existing || existing.runId === runId) {
+        this.activeRunsByDeviceId.delete(request.deviceId);
+      }
+    }
+  }
+
+  resolveRunId({ runId, jobId, deviceId }) {
+    if (runId) {
+      return runId;
+    }
+
+    if (jobId) {
+      return this.activeRunsByJobId.get(jobId)?.runId ?? null;
+    }
+
+    if (deviceId) {
+      return this.activeRunsByDeviceId.get(deviceId)?.runId ?? null;
+    }
+
+    return null;
   }
 
   async runStage(request, opts = {}) {
@@ -132,6 +182,9 @@ export class AutoGlmRuntimeBridge {
 
       const created = await readJson(response);
       runId = created.run_id;
+      if (runId) {
+        this.rememberRun(request, runId);
+      }
       const events = [];
 
       if (request.waitForCompletion !== true || !runId) {
@@ -195,22 +248,32 @@ export class AutoGlmRuntimeBridge {
       const normalizedError = normalizeBridgeError(error, timeout.signal);
       if (normalizedError.code === "RUNTIME_TIMEOUT" && runId) {
         try {
-          await this.stop({ runId, reason: "timeout" });
+          await this.stop({ runId, jobId: request.jobId, deviceId: request.deviceId, reason: "timeout" });
         } catch {
         }
       }
       throw normalizedError;
     } finally {
+      this.forgetRun(request, runId);
       timeout.cleanup();
     }
   }
 
-  async stop({ runId, reason }) {
+  async stop({ runId, jobId, deviceId, reason }) {
+    const resolvedRunId = this.resolveRunId({ runId, jobId, deviceId });
+    if (!resolvedRunId) {
+      return {
+        ok: true,
+        stopped: false,
+        reason: "missing_run_id",
+      };
+    }
+
     const response = await this.fetchImpl(joinUrl(this.apiUrl, "/run/stop"), {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
-        ...(runId ? { run_id: runId } : {}),
+        run_id: resolvedRunId,
         ...(reason ? { reason } : {}),
       }),
     });

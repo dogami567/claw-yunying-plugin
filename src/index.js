@@ -1,12 +1,14 @@
 import { createControlPlaneSkeleton } from "./control-plane/index.js";
 import { createDeviceWorkerSkeleton } from "./device-worker/index.js";
 import { createJobsSkeleton } from "./jobs/index.js";
+import { createMvpSkeleton } from "./mvp/index.js";
 import { createRuntimeSkeleton } from "./runtime/index.js";
 import { createSkillsSkeleton } from "./skills/index.js";
 export * from "./control-plane/index.js";
 export * from "./skills/index.js";
 export * from "./jobs/index.js";
 export * from "./device-worker/index.js";
+export * from "./mvp/index.js";
 export * from "./runtime/index.js";
 
 export const MODULE_LAYERS = [
@@ -14,6 +16,7 @@ export const MODULE_LAYERS = [
   createSkillsSkeleton(),
   createJobsSkeleton(),
   createDeviceWorkerSkeleton(),
+  createMvpSkeleton(),
   createRuntimeSkeleton(),
 ];
 

@@ -24,7 +24,12 @@ export async function runRuntimeStage({ rootDir, jobId, bridge, request }) {
   const runtimeEvents = [];
 
   try {
-    const result = await bridge.runStage(request, {
+    const result = await bridge.runStage(
+      {
+        ...request,
+        jobId,
+      },
+      {
       onEvent: async (event) => {
         runtimeEvents.push(event);
         await appendJobEvent({
@@ -34,7 +39,8 @@ export async function runRuntimeStage({ rootDir, jobId, bridge, request }) {
           payload: event,
         });
       },
-    });
+      },
+    );
 
     if (result.status === "failed") {
       throw createRuntimeStageError(result.finalEvent?.code ?? "RUNTIME_FAILED", result.message ?? "Runtime failed", {
