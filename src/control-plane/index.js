@@ -9,3 +9,5 @@ export function createControlPlaneSkeleton() {
     ],
   };
 }
+
+export { ControlPlaneService, createControlPlaneService } from "./service.js";
