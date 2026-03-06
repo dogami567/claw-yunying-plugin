@@ -1,3 +1,11 @@
+import {
+  parseSkillDefinition,
+  parseSkillFile,
+  SkillValidationError,
+  validateSkillDefinition,
+} from "./parse-skill.js";
+import { RISK_LEVELS, SKILL_SCHEMA_SUMMARY, SUPPORTED_PLATFORMS } from "./schema.js";
+
 export function createSkillsSkeleton() {
   return {
     id: "skills",
@@ -9,3 +17,13 @@ export function createSkillsSkeleton() {
     ],
   };
 }
+
+export {
+  parseSkillDefinition,
+  parseSkillFile,
+  RISK_LEVELS,
+  SKILL_SCHEMA_SUMMARY,
+  SkillValidationError,
+  SUPPORTED_PLATFORMS,
+  validateSkillDefinition,
+};

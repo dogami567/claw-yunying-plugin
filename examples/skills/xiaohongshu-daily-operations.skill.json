@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "id": "xiaohongshu-daily-operations",
+  "name": "小红书日常运营",
+  "platform": "xiaohongshu",
+  "summary": "围绕日常浏览、搜索、互动和回复的阶段化运营 Skill。",
+  "goals": [
+    {
+      "id": "daily-reach",
+      "title": "完成当日内容浏览与互动",
+      "successSignal": "至少完成 1 次搜索、2 次浏览停留和 2 条有效互动"
+    }
+  ],
+  "stages": [
+    {
+      "id": "open-app",
+      "name": "进入小红书",
+      "objective": "打开目标 App 并确认账号处于可运营状态",
+      "entryCriteria": [
+        "设备在线",
+        "Runtime 可执行当前手机任务"
+      ],
+      "actions": [
+        "打开小红书",
+        "检查首页是否加载完成",
+        "确认账号没有被登录态打断"
+      ],
+      "completionCriteria": [
+        "已进入首页或推荐页",
+        "能看到可滚动内容流"
+      ],
+      "failureStrategy": "若 App 未打开成功，则尝试回到桌面后再次打开一次；仍失败则终止并记录人工介入需求。"
+    },
+    {
+      "id": "browse-and-search",
+      "name": "浏览并搜索目标内容",
+      "objective": "按照关键词与停留策略完成内容探索",
+      "entryCriteria": [
+        "首页内容流可操作"
+      ],
+      "actions": [
+        "浏览推荐流 2-3 条内容并按策略停留",
+        "搜索关键词：护肤、通勤穿搭、上海探店",
+        "进入至少 1 条搜索结果内容"
+      ],
+      "completionCriteria": [
+        "完成至少 2 次浏览停留",
+        "完成至少 1 次关键词搜索"
+      ],
+      "failureStrategy": "若搜索结果异常，则切换到备用关键词并重试一次。"
+    },
+    {
+      "id": "engage-and-reply",
+      "name": "互动与回复",
+      "objective": "完成点赞、评论回复或私信等互动动作",
+      "entryCriteria": [
+        "已定位到目标内容或评论区"
+      ],
+      "actions": [
+        "给第 3 条和第 5 条合适内容点赞",
+        "回复主贴或评论区中的目标内容",
+        "必要时进入私信完成跟进"
+      ],
+      "completionCriteria": [
+        "至少完成 2 次点赞",
+        "至少完成 1 次回复或私信"
+      ],
+      "failureStrategy": "若评论区限制发言或元素不可达，则切换为私信或记录失败原因。"
+    }
+  ],
+  "strategies": {
+    "browse": {
+      "minStaySeconds": 8,
+      "maxStaySeconds": 20,
+      "contentTypes": [
+        "图文",
+        "短视频"
+      ]
+    },
+    "search": {
+      "keywords": [
+        "护肤",
+        "通勤穿搭",
+        "上海探店"
+      ],
+      "depthLimit": 3
+    },
+    "engage": {
+      "likeTargets": [
+        3,
+        5
+      ],
+      "replyStyle": "自然、克制、贴近日常用户语气",
+      "dmStyle": "简短、友好、不销售感过强"
+    },
+    "publish": {
+      "enabled": false,
+      "templateHints": [
+        "若当日需要发帖，优先复用运营日历中的模板",
+        "无明确发帖目标时不要主动发帖"
+      ]
+    }
+  },
+  "risks": [
+    {
+      "id": "anti-spam",
+      "level": "high",
+      "rule": "连续互动动作之间保持自然间隔，避免高频重复点击。",
+      "fallback": "若触发限制或页面异常，立即停止互动并记录人工检查。"
+    },
+    {
+      "id": "account-safety",
+      "level": "medium",
+      "rule": "检测到登录、验证或异常弹窗时暂停自动执行。",
+      "fallback": "将 Job 标记为 blocked 并请求人工处理。"
+    }
+  ],
+  "defaults": {
+    "mode": "background",
+    "humanReviewRequired": false
+  }
+}
