@@ -22,6 +22,25 @@
 
 ---
 
+## 当前实现状态
+
+- 已完成插件骨架、Skill 解析、Job/DeviceBrain 持久化
+- 已完成 Runtime Bridge、单手机 MVP、多手机并行调度
+- 已完成 interrupt-and-replace、按设备总览、按设备日志查询
+- 当前回归入口统一使用：`npm run check`
+
+## 文档导航
+
+- 架构边界：`docs/architecture.md`
+- Skill 规范：`docs/skills.md`
+- Runtime 事件流：`docs/runtime-bridge.md`
+- 单手机 MVP：`docs/single-device-mvp.md`
+- 多手机调度：`docs/multi-device-scheduling.md`
+- 运维排障：`docs/operations.md`
+- 开发约定：`docs/development.md`
+
+---
+
 ## 核心目标
 
 ### 目标 1：前台聊天只做控制面
@@ -400,22 +419,30 @@
 
 ---
 
-## 本仓库接下来建议包含的内容
+## 当前仓库内容概览
 
 ```text
 README.md
 docs/
   architecture.md
+  control-plane.md
+  data-model.md
+  development.md
+  multi-device-scheduling.md
+  operations.md
+  single-device-mvp.md
   skills.md
   runtime-bridge.md
-  scenarios.md
 src/
-  planner/
-  runtime/
+  control-plane/
   device-worker/
   jobs/
+  mvp/
+  runtime/
   skills/
 examples/
+scripts/
+issues/
 ```
 
 ---

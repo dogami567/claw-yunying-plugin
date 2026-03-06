@@ -35,6 +35,20 @@ DeviceBrain、Job、Stage、EventLog 必须可持久化，不能依赖单次进�
 - `docs/architecture.md`
 - 相关 issue CSV `refs`
 
+## 日常命令
+
+- 全量验证：`npm run check`
+- Runtime 桥接回归：`node scripts/check-runtime-bridge.mjs`
+- 单手机 MVP 回归：`node scripts/check-single-device-mvp.mjs`
+- 多手机调度回归：`node scripts/check-multi-device-orchestration.mjs`
+
+## 协作交接最少要看
+
+- `README.md`
+- `docs/architecture.md`
+- `docs/operations.md`
+- `issues/2026-03-06_18-32-49-claw-yunying-plugin.csv`
+
 ## 最小目录
 
 ```text
@@ -44,6 +58,7 @@ src/
   control-plane/
   device-worker/
   jobs/
+  mvp/
   runtime/
   skills/
 examples/

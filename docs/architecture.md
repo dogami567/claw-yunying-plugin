@@ -12,6 +12,12 @@
 - 选择 Skill、设备和当前任务动作
 - 返回状态、摘要、错误信息
 
+### 1.5 MVP Orchestration
+
+- `src/mvp/service.js` 负责把 front message、Skill、Device Worker 和 Runtime Bridge 串成可运行闭环
+- 单手机 MVP 与多手机调度都复用同一套编排入口
+- 该层不持久化业务状态，只负责组合下层能力
+
 ### 2. Skill / Planner
 
 - 读取结构化 Skill
@@ -40,7 +46,8 @@
 
 ```text
 前台主控
-  -> Control Plane
+  -> MVP Orchestration
+    -> Control Plane
     -> Skill / Planner
       -> Job Store
         -> Device Worker (per device)
@@ -55,3 +62,4 @@
 - Device Worker 不决定运营内容，只负责可靠执行
 - Skill 层不直接读写手机 Runtime
 - 所有长期状态优先写入持久化存储，而不是保存在会话上下文中
+- MVP Orchestration 只是组合层，不应变成新的“万能业务层”
