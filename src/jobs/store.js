@@ -84,6 +84,21 @@ export async function readDeviceBrain({ rootDir, deviceId }) {
   }
 }
 
+export async function listDeviceBrains({ rootDir }) {
+  const paths = await ensureStore(rootDir);
+  const entries = await readdir(paths.deviceBrainsDir, { withFileTypes: true });
+  const devices = [];
+
+  for (const entry of entries) {
+    if (!entry.isFile() || !entry.name.endsWith(".json")) {
+      continue;
+    }
+    devices.push(await readJson(path.join(paths.deviceBrainsDir, entry.name)));
+  }
+
+  return devices.sort((left, right) => left.deviceId.localeCompare(right.deviceId));
+}
+
 export async function createJob(input) {
   const paths = await ensureStore(input.rootDir);
   const record = createOperationJobRecord(input);

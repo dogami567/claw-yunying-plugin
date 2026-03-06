@@ -11,3 +11,8 @@
 
 - Skill：`examples/skills/xiaohongshu-daily-operations.skill.json`
 - 验证脚本：`scripts/check-single-device-mvp.mjs`
+
+当前多手机调度参考：
+
+- 主控总览：`src/mvp/service.js`
+- 验证脚本：`scripts/check-multi-device-orchestration.mjs`

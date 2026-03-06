@@ -1,4 +1,6 @@
 import {
+  listDeviceBrains,
+  listJobsByDevice,
   readDeviceBrain,
   readJob,
   readJobEvents,
@@ -84,6 +86,50 @@ export class ControlPlaneService {
     };
   }
 
+  async listDevices() {
+    return await listDeviceBrains({ rootDir: this.#rootDir });
+  }
+
+  async getFleetStatus({ deviceIds } = {}) {
+    const devices =
+      Array.isArray(deviceIds) && deviceIds.length > 0
+        ? await Promise.all(
+            deviceIds.map(async (deviceId) => {
+              try {
+                return await this.resolveDevice({ deviceId });
+              } catch {
+                return {
+                  deviceId,
+                  sessionKey: null,
+                  platform: null,
+                  activeJobId: null,
+                  state: "missing",
+                };
+              }
+            }),
+          )
+        : await this.listDevices();
+
+    return await Promise.all(
+      devices.map(async (device) => {
+        if (device.state === "missing") {
+          return device;
+        }
+
+        const status = await this.#workerManager.getWorkerStatus({
+          deviceId: device.deviceId,
+        });
+        return {
+          deviceId: device.deviceId,
+          sessionKey: device.sessionKey,
+          platform: device.platform,
+          activeJobId: status.activeJobId,
+          state: status.state,
+        };
+      }),
+    );
+  }
+
   async getJobLogs({ jobId, limit = 20 }) {
     const job = await readJob({ rootDir: this.#rootDir, jobId });
     if (!job) {
@@ -95,6 +141,51 @@ export class ControlPlaneService {
       deviceId: job.deviceId,
       status: job.status,
       events: events.slice(-Math.max(1, limit)),
+    };
+  }
+
+  async getDeviceSummary({ deviceId, limit = 20 }) {
+    const status = await this.getFleetStatus({ deviceIds: [deviceId] });
+    const current = status[0];
+
+    if (!current || current.state === "missing") {
+      return {
+        deviceId,
+        sessionKey: null,
+        platform: null,
+        activeJobId: null,
+        state: "missing",
+        latestJobId: null,
+        latestJobStatus: null,
+        events: [],
+      };
+    }
+
+    const jobs = await listJobsByDevice({
+      rootDir: this.#rootDir,
+      deviceId,
+    });
+    const latestJob = jobs.at(-1) ?? null;
+
+    if (!latestJob) {
+      return {
+        ...current,
+        latestJobId: null,
+        latestJobStatus: null,
+        events: [],
+      };
+    }
+
+    const logs = await this.getJobLogs({
+      jobId: latestJob.jobId,
+      limit,
+    });
+
+    return {
+      ...current,
+      latestJobId: latestJob.jobId,
+      latestJobStatus: latestJob.status,
+      events: logs.events,
     };
   }
 }

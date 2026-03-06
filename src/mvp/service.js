@@ -369,6 +369,21 @@ export class SingleDeviceOperationsMvpService {
     return await this.#controlPlane.getJobLogs({ jobId, limit });
   }
 
+  async getDeviceLogs({ deviceId, limit = 20 }) {
+    return await this.#controlPlane.getDeviceSummary({ deviceId, limit });
+  }
+
+  async getFleetOverview({ deviceIds, includeLogs = false, limit = 20 } = {}) {
+    const statuses = await this.#controlPlane.getFleetStatus({ deviceIds });
+    if (!includeLogs) {
+      return statuses;
+    }
+
+    return await Promise.all(
+      statuses.map(async (status) => await this.#controlPlane.getDeviceSummary({ deviceId: status.deviceId, limit })),
+    );
+  }
+
   async waitForJob({ deviceId, jobId }) {
     await this.#workerManager.waitForJob({ deviceId, jobId });
     return await readJob({ rootDir: this.#rootDir, jobId });

@@ -13,6 +13,7 @@ export function createJobsSkeleton() {
 export {
   appendJobEvent,
   createJob,
+  listDeviceBrains,
   listJobsByDevice,
   readDeviceBrain,
   readJob,
