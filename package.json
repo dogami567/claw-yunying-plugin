@@ -1,0 +1,10 @@
+{
+  "name": "claw-yunying-plugin",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Skill-driven operations plugin skeleton for Clawdbot/OpenClaw.",
+  "scripts": {
+    "check": "node scripts/check-skeleton.mjs"
+  }
+}

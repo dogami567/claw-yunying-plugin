@@ -1,0 +1,21 @@
+import { createControlPlaneSkeleton } from "./control-plane/index.js";
+import { createDeviceWorkerSkeleton } from "./device-worker/index.js";
+import { createJobsSkeleton } from "./jobs/index.js";
+import { createRuntimeSkeleton } from "./runtime/index.js";
+import { createSkillsSkeleton } from "./skills/index.js";
+
+export const MODULE_LAYERS = [
+  createControlPlaneSkeleton(),
+  createSkillsSkeleton(),
+  createJobsSkeleton(),
+  createDeviceWorkerSkeleton(),
+  createRuntimeSkeleton(),
+];
+
+export const PLUGIN_BOUNDARIES = {
+  controlPlane: "Translate user intent into jobs, routing, status, and summaries.",
+  planner: "Interpret skill strategy and decide the next stage goal.",
+  jobStore: "Persist device brains, jobs, stage snapshots, and event logs.",
+  deviceWorker: "Guarantee one active execution flow per device.",
+  runtimeBridge: "Send stage instructions to phone runtimes and normalize feedback.",
+};
