@@ -10,6 +10,7 @@ function createWorkerState(record) {
     activeJobId: null,
     currentPromise: null,
     currentAbortController: null,
+    terminationOverride: null,
   };
 }
 
@@ -103,6 +104,10 @@ export class DeviceWorkerManager {
     }
 
     const jobId = worker.activeJobId;
+    worker.terminationOverride = {
+      status: "stopped",
+      payload: { reason },
+    };
     worker.currentAbortController?.abort(new Error(reason));
 
     if (this.#runtimeBridge?.stop) {
@@ -119,6 +124,64 @@ export class DeviceWorkerManager {
     return { ok: true, stopped: true, jobId };
   }
 
+  async replaceJob({ deviceId, sessionKey, platform, skillId, goal, execute, reason = "replaced" }) {
+    const worker = await this.ensureWorker({ deviceId, sessionKey, platform });
+    if (!worker.activeJobId) {
+      return await this.dispatchJob({ deviceId, sessionKey, platform, skillId, goal, execute });
+    }
+
+    const previousJobId = worker.activeJobId;
+    const replacement = await createJob({
+      rootDir: this.#rootDir,
+      deviceId,
+      skillId,
+      platform,
+      goal,
+      status: "accepted",
+    });
+
+    worker.terminationOverride = {
+      status: "interrupted",
+      payload: {
+        reason,
+        replacedBy: replacement.jobId,
+      },
+    };
+
+    await updateJob({
+      rootDir: this.#rootDir,
+      jobId: previousJobId,
+      patch: {
+        status: "interrupted",
+        interruptedBy: replacement.jobId,
+      },
+    });
+
+    await appendJobEvent({
+      rootDir: this.#rootDir,
+      jobId: previousJobId,
+      type: "job.replaced",
+      payload: { replacedBy: replacement.jobId, reason },
+    });
+
+    if (this.#runtimeBridge?.stop) {
+      await this.#runtimeBridge.stop({ deviceId, jobId: previousJobId, reason });
+    }
+
+    worker.currentAbortController?.abort(new Error(reason));
+    if (worker.currentPromise) {
+      await worker.currentPromise;
+    }
+
+    return await this.#dispatchExistingJob({
+      worker,
+      job: replacement,
+      sessionKey,
+      platform,
+      execute,
+    });
+  }
+
   async waitForJob({ deviceId, jobId }) {
     const worker = this.#workers.get(deviceId);
     if (!worker?.currentPromise || worker.activeJobId !== jobId) {
@@ -129,20 +192,29 @@ export class DeviceWorkerManager {
 
   async #runJob({ worker, job, execute, signal }) {
     const finish = async (status, payload = {}) => {
+      const override = worker.terminationOverride;
+      const finalStatus = override?.status ?? status;
+      const finalPayload = override
+        ? {
+            ...payload,
+            ...override.payload,
+            lastError: override.payload?.reason ?? payload.lastError ?? null,
+          }
+        : payload;
       await updateJob({
         rootDir: this.#rootDir,
         jobId: job.jobId,
         patch: {
-          status,
-          lastError: payload.lastError ?? null,
-          currentStageId: payload.currentStageId ?? null,
+          status: finalStatus,
+          lastError: finalPayload.lastError ?? null,
+          currentStageId: finalPayload.currentStageId ?? null,
         },
       });
       await appendJobEvent({
         rootDir: this.#rootDir,
         jobId: job.jobId,
-        type: `job.${status}`,
-        payload,
+        type: `job.${finalStatus}`,
+        payload: finalPayload,
       });
       await upsertDeviceBrain({
         rootDir: this.#rootDir,
@@ -155,6 +227,7 @@ export class DeviceWorkerManager {
       worker.activeJobId = null;
       worker.currentAbortController = null;
       worker.currentPromise = null;
+      worker.terminationOverride = null;
     };
 
     await appendJobEvent({
@@ -178,6 +251,36 @@ export class DeviceWorkerManager {
         lastError: error instanceof Error ? error.message : String(error),
       });
     }
+  }
+
+  async #dispatchExistingJob({ worker, job, sessionKey, platform, execute }) {
+    const abortController = new AbortController();
+    worker.activeJobId = job.jobId;
+    worker.currentAbortController = abortController;
+    worker.sessionKey = sessionKey;
+    worker.platform = platform;
+
+    await upsertDeviceBrain({
+      rootDir: this.#rootDir,
+      deviceId: job.deviceId,
+      sessionKey,
+      platform,
+      state: "busy",
+      activeJobId: job.jobId,
+    });
+
+    worker.currentPromise = this.#runJob({
+      worker,
+      job,
+      execute,
+      signal: abortController.signal,
+    });
+
+    return {
+      jobId: job.jobId,
+      status: "accepted",
+      acceptedAt: nowIso(),
+    };
   }
 }
 

@@ -52,6 +52,26 @@ export class ControlPlaneService {
     };
   }
 
+  async replaceOperation({ deviceId, skillId, goal, execute, reason = "replaced" }) {
+    const device = await this.resolveDevice({ deviceId });
+    const result = await this.#workerManager.replaceJob({
+      deviceId: device.deviceId,
+      sessionKey: device.sessionKey,
+      platform: device.platform,
+      skillId,
+      goal,
+      execute,
+      reason,
+    });
+    const status = await this.#workerManager.getWorkerStatus({ deviceId });
+    return {
+      jobId: result.jobId,
+      status: result.status,
+      deviceId,
+      currentState: status.state,
+    };
+  }
+
   async getCurrentTask({ deviceId }) {
     const device = await this.resolveDevice({ deviceId });
     const status = await this.#workerManager.getWorkerStatus({ deviceId });
