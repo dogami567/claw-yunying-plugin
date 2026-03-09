@@ -38,6 +38,7 @@
 - 多手机调度：`docs/multi-device-scheduling.md`
 - 运维排障：`docs/operations.md`
 - 开发约定：`docs/development.md`
+- 当前集成差距：`docs/integration-gap-analysis.md`
 
 ---
 
