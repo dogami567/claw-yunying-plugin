@@ -36,6 +36,7 @@
 - Runtime 事件流：`docs/runtime-bridge.md`
 - 单手机 MVP：`docs/single-device-mvp.md`
 - 多手机调度：`docs/multi-device-scheduling.md`
+- 持久化 Worker / Supervisor：`docs/persistent-worker-supervisor-plan.md`
 - 运维排障：`docs/operations.md`
 - 开发约定：`docs/development.md`
 - 当前集成差距：`docs/integration-gap-analysis.md`
